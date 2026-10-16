@@ -81,7 +81,7 @@ bool detectCycleDFS(int node, vector<int> graph[], vector<bool> &visited, vector
     }
 
     recStack[node] = false; // Remove the node from recursion stack
-    return false;
+    return false;    
 }
 
 bool hasCycle(vector<vector<int>> &edges, int v, int e) {

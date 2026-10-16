@@ -1,1 +1,0 @@
-__DECIMAL_BID_FORMAT__

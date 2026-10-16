@@ -10,7 +10,7 @@ typedef long long ll ;
 //            pse vector(n,-1)
 //            nse vector(n,n)
 
-vector<int> nextSmallerElement(vector<int> &arr)
+vector<int> nextSmallerOrEqualElement(vector<int> &arr)
 {
     int n = arr.size();
     vector<int> result(n, n);
@@ -55,7 +55,7 @@ vector<int> previousSmallerElement(vector<int> &arr) {
 
 int sumSubarrayMins(vector<int>& arr) {
     int mod = 1e9+7;
-    vector<int>nse = nextSmallerElement(arr);
+    vector<int>nse = nextSmallerOrEqualElement(arr);
     vector<int>pse = previousSmallerElement(arr);
     int left,right,total=0;
     for(int i = 0; i < arr.size(); i++){

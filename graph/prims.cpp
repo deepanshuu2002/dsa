@@ -19,76 +19,104 @@ Prim’s Algorithm (greedy, uses a priority queue)
 
 */
 
-// Function to calculate Prim's MST
-vector<pair<pair<int, int>, int>> calculatePrimsMST(int n, int m, vector<pair<pair<int, int>, int>> &g) {
-    // Step 1: Create an adjacency list for the graph
-    vector<pair<int, int>> graph[n + 1];
-    for (int i = 0; i < m; i++) {
-        int u = g[i].first.first;
-        int v = g[i].first.second;
-        int w = g[i].second;
-        graph[u].push_back({v, w});
-        graph[v].push_back({u, w});
-    }
+//return mst edges and sum
+class Solution {
+  public:
 
-    // Step 2: Initialize key, parent, and MST set
-    vector<int> key(n + 1, INT_MAX); // Stores the minimum weight to include a node
-    vector<int> parent(n + 1, -1);  // Stores the parent of each node in the MST
-    vector<bool> mst(n + 1, false); // Tracks nodes included in the MST
+    pair<int, vector<pair<int,int>>> spanningTree(
+        int V,
+        vector<vector<int>>& edges
+    ) {
 
-    // Step 3: Use a priority queue to pick the minimum weight edge
-    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
-    pq.push({0, 1}); // Start with node 1 and weight 0
-    key[1] = 0;
+        vector<vector<pair<int,int>>> adj(V);
 
-    while (!pq.empty()) {
-        int u = pq.top().second; // Node with the smallest key value
-        pq.pop();
+        for(auto &e : edges) {
+            int u = e[0];
+            int v = e[1];
+            int wt = e[2];
 
-        mst[u] = true; // Include the node in the MST
+            adj[u].push_back({v, wt});
+            adj[v].push_back({u, wt});
+        }
 
-        // Step 4: Traverse all neighbors of the current node
-        for (auto neighbour : graph[u]) {
-            int node = neighbour.first;
-            int weight = neighbour.second;
+        vector<int> visited(V, 0);
 
-            // If the node is not in MST and the weight is smaller than the current key
-            if (!mst[node] && weight < key[node]) {
-                parent[node] = u;  // Update parent
-                key[node] = weight; // Update key
-                pq.push({weight, node}); // Push the updated weight and node into the queue
+        // {weight, node, parent}
+        priority_queue<
+            vector<int>,
+            vector<vector<int>>,
+            greater<vector<int>>
+        > pq;
+
+        pq.push({0, 0, -1});
+
+        int sum = 0;
+
+        vector<pair<int,int>> mstEdges;
+
+        while(!pq.empty()) {
+
+            auto top = pq.top();
+            pq.pop();
+
+            int wt = top[0];
+            int node = top[1];
+            int parent = top[2];
+
+            if(visited[node]) continue;
+
+            visited[node] = 1;
+
+            sum += wt;
+
+            // skip source node parent = -1
+            if(parent != -1) {
+                mstEdges.push_back({parent, node});
+            }
+
+            for(auto neighbour : adj[node]) {
+
+                int adjNode = neighbour.first;
+                int edgeWt = neighbour.second;
+
+                if(!visited[adjNode]) {
+                    pq.push({edgeWt, adjNode, node});
+                }
             }
         }
+
+        return {sum, mstEdges};
     }
+};
 
-    // Step 5: Construct the MST result
-    vector<pair<pair<int, int>, int>> mstree;
-    for (int i = 2; i <= n; i++) {
-        mstree.push_back({{parent[i], i}, key[i]});
+//if only sum is required
+class Solution {
+  public:
+    int spanningTree(int V, vector<vector<int>>& edges) {
+        int n = edges.size();
+        vector<vector<pair<int,int>>>adj(V);
+        for(int i = 0; i < n; i++){
+            adj[edges[i][0]].push_back({edges[i][1],edges[i][2]});
+            adj[edges[i][1]].push_back({edges[i][0],edges[i][2]});
+        }
+        vector<int>visited(V);
+        //sum,node
+        priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>>q;
+        q.push({0,0});
+        int sum = 0;
+        while(!q.empty()){
+            int wt = q.top().first; 
+            int node = q.top().second;
+            q.pop();
+            if(visited[node])continue;
+            visited[node] = true;
+            sum += wt;
+            for(auto neighbour : adj[node]){
+                if(!visited[neighbour.first]){
+                    q.push({neighbour.second,neighbour.first});
+                }
+            } 
+        }
+        return sum;
     }
-
-    return mstree;
-}
-
-// Example usage
-int main() {
-    int n = 5; // Number of nodes
-    int m = 6; // Number of edges
-    vector<pair<pair<int, int>, int>> edges = {
-        {{1, 2}, 2},
-        {{1, 3}, 3},
-        {{2, 3}, 1},
-        {{2, 4}, 4},
-        {{3, 4}, 5},
-        {{4, 5}, 6}
-    };
-
-    vector<pair<pair<int, int>, int>> mst = calculatePrimsMST(n, m, edges);
-
-    cout << "Edges in the MST:\n";
-    for (auto edge : mst) {
-        cout << edge.first.first << " - " << edge.first.second << " : " << edge.second << "\n";
-    }
-
-    return 0;
-}
+};
